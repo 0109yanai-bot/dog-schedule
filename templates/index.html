@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ניהול כלבה 🐶</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f9f9f9; margin: 0; padding: 0; color: #333; }
+        .navbar { background-color: #4CAF50; overflow: hidden; display: flex; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.2); position: sticky; top: 0; z-index: 100; }
+        .navbar a { color: white; padding: 14px 20px; text-decoration: none; font-size: 18px; cursor: pointer; }
+        .navbar a:hover, .navbar a.active { background-color: #388E3C; }
+        .header { text-align: center; padding: 20px; background-color: white; }
+        .dog-image { width: 150px; height: 150px; border-radius: 50%; object-fit: cover; border: 4px solid #4CAF50; }
+        .container { max-width: 800px; margin: 20px auto; padding: 0 15px; }
+        .section { display: none; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.05); }
+        .section.active { display: block; }
+        .styled-table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 16px; text-align: right; }
+        .styled-table thead tr { background-color: #4CAF50; color: white; }
+        .styled-table th, .styled-table td { padding: 12px 15px; border-bottom: 1px solid #ddd; }
+        .btn-group { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 15px; }
+        button { padding: 10px 20px; font-size: 16px; cursor: pointer; border: none; border-radius: 8px; background-color: #2196F3; color: white; }
+        button:hover { background-color: #0b7dda; }
+        .checkbox-group { text-align: center; margin: 15px 0; font-size: 18px; }
+        
+        /* אזור התור שלי והחלפות */
+        .turn-box { background-color: #e3f2fd; padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 20px; border: 1px solid #bbdefb; }
+        .turn-box select { padding: 8px; font-size: 16px; border-radius: 5px; }
+        
+        /* מערכת התראות לבקשות החלפה ואוכל */
+        .banner { display: none; padding: 15px; color: white; text-align: center; font-size: 18px; font-weight: bold; position: fixed; top: 50px; left: 50%; transform: translateX(-50%); width: 90%; max-width: 600px; border-radius: 8px; z-index: 1000; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        #swap-banner { background-color: #E91E63; }
+        #alert-banner { background-color: #ff9800; top: 120px; }
+        .banner button { background: white; color: black; padding: 5px 10px; margin-right: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <a class="nav-link active" onclick="showSection('home')">עמוד הבית</a>
+        <a class="nav-link" onclick="showSection('walks')">טיולים</a>
+        <a class="nav-link" onclick="showSection('food')">אוכל ומים</a>
+    </div>
+
+    <div id="swap-banner" class="banner">
+        <span id="swap-text"></span>
+        <div style="margin-top:10px;">
+            <button onclick="approveSwap()">אשר החלפה ✔️</button>
+            <button onclick="cancelSwap()">לא יכול ❌</button>
+        </div>
+    </div>
+
+    <div id="alert-banner" class="banner">
+        <span id="alert-text"></span>
+        <button onclick="closeAlert()">הבנתי</button>
+    </div>
+
+    <div class="header">
+        <img src="/static/dog.jpg.jpeg" alt="הכלבה" class="dog-image" onerror="this.src='https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=150&q=80'">
+        <h1>לוח הזמנים של השיצו שלנו 🐾</h1>
+    </div>
+
+    <div class="container">
+        
+        <div id="home" class="section active">
+            <div class="turn-box">
+                <h3 style="margin-top:0;">הטיול הבא צריך להיות של: <span id="next-user-name" style="color: #E91E63; font-size: 24px;">טוען...</span></h3>
+                <p>לא יכול/ה לצאת? בקש החלפה:</p>
+                <select id="swap-target">
+                    <option value="נויה">נויה</option>
+                    <option value="ינאי">ינאי</option>
+                    <option value="פזית">פזית (אמא)</option>
+                    <option value="ערן">ערן (אבא)</option>
+                </select>
+                <button onclick="sendSwapRequest()" style="background-color: #E91E63;">שלח בקשה</button>
+            </div>
+
+            <hr>
+            <h2 style="text-align: center;">יצאתם לטיול? תעדכנו!</h2>
+            <div class="checkbox-group">
+                <label><input type="checkbox" id="peeCheck"> היא עשתה פיפי 💦</label>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <label><input type="checkbox" id="poopCheck"> היא עשתה קקי 💩</label>
+            </div>
+            <div class="btn-group">
+                <button onclick="logWalk('ינאי')">ינאי</button>
+                <button onclick="logWalk('נויה')">נויה</button>
+                <button onclick="logWalk('פזית')">פזית</button>
+                <button onclick="logWalk('ערן')">ערן</button>
+            </div>
+        </div>
+
+        <div id="walks" class="section">
+            <h2>טבלת טיולים ומעקב</h2>
+            <table class="styled-table">
+                <thead>
+                    <tr>
+                        <th>שעה</th>
+                        <th>מי הוריד?</th>
+                        <th>תוצאות</th>
+                        <th>תור מי הבא?</th>
+                    </tr>
+                </thead>
+                <tbody id="walks-tbody"></tbody>
+            </table>
+        </div>
+
+        <div id="food" class="section">
+            <h2>שגרת תזונה</h2>
+            <table class="styled-table">
+                <thead>
+                    <tr><th>שעה</th><th>סוג</th><th>הערות</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>07:00</td><td>רענון מים + אוכל יבש</td><td>מים טריים וקרים</td></tr>
+                    <tr><td>13:00</td><td>רענון מים</td><td>שמירה על לחות בקיץ</td></tr>
+                    <tr><td>17:00</td><td><strong>ארוחת ערב</strong></td><td>נקניקיה + אוכל יבש</td></tr>
+                    <tr><td>19:00</td><td>רענון מים</td><td>לקראת הערב</td></tr>
+                    <tr><td>21:00</td><td><strong>ארוחת לילה</strong></td><td>מקושקשת (בלי אוכל)</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        async function loadState() {
+            const response = await fetch('/api/get_state');
+            const state = await response.json();
+            
+            document.getElementById('next-user-name').innerText = state.next_user;
+
+            const swapBanner = document.getElementById('swap-banner');
+            if (state.swap_request) {
+                document.getElementById('swap-text').innerText = `${state.swap_request.from_user} מבקש/ת החלפה מ-${state.swap_request.to_user}.`;
+                swapBanner.style.display = 'block';
+            } else {
+                swapBanner.style.display = 'none';
+            }
+
+            const tbody = document.getElementById('walks-tbody');
+            tbody.innerHTML = '';
+            state.walks.forEach(walk => {
+                let peeText = walk.pee ? '💦' : 'לא';
+                let poopText = walk.poop ? '💩' : 'לא';
+                let row = `<tr>
+                    <td>${walk.time}<br><small>${walk.date}</small></td>
+                    <td><strong>${walk.user}</strong></td>
+                    <td>פיפי: ${peeText} | קקי: ${poopText}</td>
+                    <td style="color: #d32f2f;">${walk.next_user_expected} (ב-${walk.next_expected})</td>
+                </tr>`;
+                tbody.innerHTML += row;
+            });
+        }
+
+        async function logWalk(user) {
+            const pee = document.getElementById('peeCheck').checked;
+            const poop = document.getElementById('poopCheck').checked;
+
+            await fetch('/api/add_walk', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user: user, pee: pee, poop: poop })
+            });
+
+            document.getElementById('peeCheck').checked = false;
+            document.getElementById('poopCheck').checked = false;
+            loadState();
+            alert('הטיול עודכן! התור עבר לאדם הבא.');
+            showSection('walks');
+        }
+
+        async function sendSwapRequest() {
+            const fromUser = document.getElementById('next-user-name').innerText;
+            const toUser = document.getElementById('swap-target').value;
+            
+            await fetch('/api/request_swap', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ from_user: fromUser, to_user: toUser })
+            });
+            loadState();
+            alert('בקשת ההחלפה נשלחה!');
+        }
+
+        async function approveSwap() { await fetch('/api/approve_swap', { method: 'POST' }); loadState(); }
+        async function cancelSwap() { await fetch('/api/cancel_swap', { method: 'POST' }); loadState(); }
+
+        function checkAlerts() {
+            const hour = new Date().getHours();
+            const banner = document.getElementById('alert-banner');
+            const alertText = document.getElementById('alert-text');
+            if (banner.style.display !== 'block') {
+                if (hour === 17) { alertText.innerText = "17:00! הגיע הזמן לארוחת ערב: נקניקיה + אוכל יבש."; banner.style.display = 'block'; }
+                else if (hour === 21) { alertText.innerText = "21:00! הגיע הזמן למקושקשת (בלי אוכל)."; banner.style.display = 'block'; }
+                else if ([7, 13, 19].includes(hour)) { alertText.innerText = `השעה ${hour}:00, לרענן מים!`; banner.style.display = 'block'; }
+            }
+        }
+        function closeAlert() { document.getElementById('alert-banner').style.display = 'none'; }
+
+        loadState();
+        checkAlerts();
+        setInterval(loadState, 5000); 
+        setInterval(checkAlerts, 60000); 
+    </script>
+</body>
+</html>

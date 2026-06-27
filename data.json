@@ -1,0 +1,42 @@
+{
+    "walks": [
+        {
+            "user": "נויה",
+            "time": "15:13",
+            "date": "27/06/2026",
+            "pee": true,
+            "poop": false,
+            "next_expected": "21:13",
+            "next_user_expected": "ינאי"
+        },
+        {
+            "user": "ערן",
+            "time": "08:00",
+            "date": "27/06/2026",
+            "pee": true,
+            "poop": false,
+            "next_expected": "21:13",
+            "next_user_expected": "ינאי"
+        },
+        {
+            "user": "נויה",
+            "time": "22:59",
+            "date": "26/06/2026",
+            "pee": false,
+            "poop": false,
+            "next_expected": "04:59",
+            "next_user_expected": "ינאי"
+        },
+        {
+            "user": "ינאי",
+            "time": "17:00",
+            "date": "26/06/2026",
+            "pee": true,
+            "poop": true,
+            "next_expected": "23:00",
+            "next_user_expected": "נויה"
+        }
+    ],
+    "turn_index": 0,
+    "swap_request": null
+}
